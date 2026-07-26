@@ -409,7 +409,10 @@ export function SaveTheDateIntentPage() {
       {/* Aviso de prazo limite */}
       <div className="mt-8 text-center">
         <p className="text-sm text-muted-foreground">
-          Confirme sua presenca ate 02 de agosto de 2026
+          Confirme sua presenca ate <span className="line-through">02 de agosto de 2026</span>
+        </p>
+        <p className="text-sm text-muted-foreground text-center">
+          31 de agosto de 2026
         </p>
       </div>
 
