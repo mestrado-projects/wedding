@@ -22,8 +22,8 @@ import { CalendarX } from "lucide-react";
 // Convites sem necessidade de envio de convite fisico: dispensa endereco e telefone
 const SKIP_CONTACT_INFO_INVITE_IDS = ["inv-0219"];
 
-// Data limite para confirmacao de presenca: 02/08/2026
-const RSVP_DEADLINE = new Date("2026-08-02T23:59:59");
+// Data limite para confirmacao de presenca: 31/08/2026
+const RSVP_DEADLINE = new Date("2026-08-31T23:59:59");
 
 export function SaveTheDateIntentPage() {
    // Verifica se o prazo de confirmacao expirou
