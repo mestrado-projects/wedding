@@ -1,0 +1,694 @@
+/* Reserva o lugar da barra de rolagem desde o inicio: quando ela surge, nada sai do eixo */
+html:has(.pagina) {
+  scrollbar-gutter: stable;
+  background: #dcc7a9;
+}
+
+.pagina {
+  --papel: #fffdf9;
+  --areia: #f1e4d0;
+  --vinho: #73141d;
+  --tinta: #3f1418;
+  --folha: min(100% - 1.5rem, 52rem);
+  --topo-folha: clamp(0.75rem, 3svh, 2rem);
+  --sombra-folha: 0 3px 6px rgb(63 20 24 / 0.22), 10px 24px 50px rgb(63 20 24 / 0.4);
+  --margem: clamp(1.1rem, 5cqw, 4rem);
+  position: relative;
+  isolation: isolate;
+  color: var(--tinta);
+  font-family: var(--fonte-texto), serif;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  overflow-x: clip;
+}
+
+/* Mesa: fica parada enquanto a folha rola por cima */
+.mesa {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  height: 100lvh;
+  overflow: hidden;
+  background: url("/convite/papel.webp") 0 0 / 256px, #dcc7a9;
+  background-blend-mode: multiply;
+}
+
+/* Luz da tarde, mais forte no alto a direita */
+.mesa::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 80% at 75% 10%, rgb(255 246 228 / 0.75), transparent 65%);
+}
+
+.sombraCoqueiro {
+  position: absolute;
+  top: -6%;
+  left: -8%;
+  width: max(80vw, 80svh);
+  aspect-ratio: 1;
+  background: url("/convite/sombra-coqueiro.webp") 0 0 / contain no-repeat;
+  opacity: 0.2;
+  transform-origin: 0 0;
+  animation: brisa 9s ease-in-out infinite alternate;
+}
+
+@keyframes brisa {
+  from { transform: rotate(-1.5deg); }
+  to { transform: rotate(2.5deg); }
+}
+
+/* Continua a folha da abertura, na mesma largura */
+.corpo {
+  position: relative;
+  width: var(--folha);
+  margin: 0 auto;
+  container-type: inline-size;
+  background: var(--papel);
+}
+
+.corpo::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -120px 0 0;
+  box-shadow: var(--sombra-folha);
+  clip-path: inset(120px -90px -90px -90px);
+}
+
+
+.pagina img {
+  max-width: none;
+}
+
+/* Tipografia do impresso: caixa alta fina com a ultima palavra manuscrita */
+.titulo {
+  font-size: clamp(1.95rem, 7.8cqw, 3.4rem);
+  line-height: 1.05;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.titulo span {
+  font-family: var(--fonte-manuscrita), cursive;
+  font-size: 1.32em;
+  line-height: 0.8;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.chamada {
+  max-width: 34ch;
+  margin: 1.75rem auto 0;
+  font-size: 1.375rem;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Programacao */
+.programacao {
+  padding: clamp(3rem, 10cqw, 7rem) var(--margem) clamp(4rem, 12cqw, 8rem);
+}
+
+.percurso {
+  position: relative;
+  max-width: 42rem;
+  margin: 4.5rem auto 0;
+}
+
+.linha {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.dia {
+  position: relative;
+  padding: 1.75rem 0;
+  text-align: center;
+  font-size: clamp(1.75rem, 6cqw, 2.4rem);
+  line-height: 1;
+  color: var(--vinho);
+}
+
+.dia span {
+  display: inline-block;
+  padding: 0.5rem 0.9rem;
+  background: var(--papel);
+}
+
+.paradas {
+  display: grid;
+  gap: 4.5rem;
+  padding: 1.5rem 0 2.75rem;
+}
+
+.parada {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 1rem;
+}
+
+.parada[data-invertida="true"] .paradaImagem {
+  order: 2;
+}
+
+/* Imagem e texto centrados em metades iguais: tudo se alinha ao eixo da folha */
+.paradaTexto {
+  text-align: center;
+  text-wrap: balance;
+}
+
+.paradaImagem {
+  display: grid;
+  place-items: center;
+  height: clamp(8.5rem, 37cqw, 14rem);
+  background: var(--papel);
+}
+
+.paradaImagem img {
+  width: auto;
+  height: auto;
+  max-width: min(100%, 15rem);
+  max-height: clamp(8.5rem, 37cqw, 14rem);
+  mix-blend-mode: multiply;
+}
+
+.paradaTexto h4 {
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+
+.hora {
+  font-size: clamp(2.2rem, 9cqw, 3.2rem);
+  line-height: 1;
+  color: var(--vinho);
+}
+
+.pagina a {
+  color: var(--vinho);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.voador {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.voador > div {
+  position: absolute;
+  width: clamp(6rem, 25cqw, 8.5rem);
+  aspect-ratio: 1075 / 955;
+  left: calc(clamp(6rem, 25cqw, 8.5rem) / -2);
+  top: calc(clamp(6rem, 25cqw, 8.5rem) * -0.46);
+  filter: drop-shadow(4px 12px 8px rgb(63 20 24 / 0.25));
+}
+
+/* Dragao */
+.dragao {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.dragao img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.asaPerto {
+  transform-origin: 63% 47%;
+}
+
+.asaLonge {
+  transform-origin: 73% 43%;
+}
+
+.dragao[data-voando="true"] .asaPerto {
+  animation: asa-perto 0.42s ease-in-out infinite alternate;
+}
+
+.dragao[data-voando="true"] .asaLonge {
+  animation: asa-longe 0.42s ease-in-out infinite alternate;
+}
+
+@keyframes asa-perto {
+  from { transform: rotate(2deg) scaleY(1.06); }
+  to { transform: rotate(-7deg) scaleY(0.45); }
+}
+
+@keyframes asa-longe {
+  from { transform: rotate(-2deg) scaleY(1.06); }
+  to { transform: rotate(6deg) scaleY(0.45); }
+}
+
+/* Folhas */
+.folha {
+  position: relative;
+  padding: 11rem var(--margem) clamp(5rem, 14cqw, 9rem);
+  background: var(--papel);
+}
+
+/* Sem a faixa vinho no alto */
+.lisa {
+  padding-top: clamp(4.5rem, 13cqw, 7.5rem);
+}
+
+.monograma {
+  width: 3.25rem;
+  height: 5rem;
+  margin: clamp(3.5rem, 9cqw, 5rem) auto 0;
+}
+
+.areia {
+  background: var(--areia);
+}
+
+.coroa {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.coroa svg {
+  width: 100%;
+  height: 90px;
+  fill: var(--vinho);
+}
+
+.coroaFio {
+  fill: none;
+  stroke: var(--vinho);
+  stroke-width: 1.5;
+}
+
+.coroaMotivo {
+  position: absolute;
+  top: 6px;
+  height: 58px;
+  width: auto;
+}
+
+.coroaMotivo[data-lado="esquerda"] {
+  left: max(var(--margem), calc(50% - 30rem));
+}
+
+.coroaMotivo[data-lado="direita"] {
+  right: max(var(--margem), calc(50% - 30rem));
+}
+
+.mala {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 3rem clamp(1rem, 5cqw, 3rem);
+  max-width: 68rem;
+  margin: 3.5rem auto 0;
+}
+
+.mala li {
+  display: grid;
+  grid-template-rows: clamp(9rem, 38cqw, 15rem) auto;
+  gap: 1rem;
+  text-align: center;
+}
+
+.mala img {
+  place-self: center;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  mix-blend-mode: multiply;
+}
+
+.mala p {
+  max-width: 16ch;
+  margin: 0 auto;
+  line-height: 1.2;
+}
+
+.looks {
+  display: flex;
+  justify-content: center;
+  gap: clamp(1rem, 8cqw, 7rem);
+  margin: 3rem auto 3.5rem;
+}
+
+.looks figure {
+  text-align: center;
+}
+
+.looks img {
+  width: auto;
+  height: clamp(10rem, 56cqw, 27rem);
+  mix-blend-mode: multiply;
+}
+
+.looks figcaption {
+  margin-top: 1rem;
+  font-size: 1.5rem;
+}
+
+.evitar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2.5rem clamp(2.5rem, 9cqw, 7rem);
+  margin-top: 2rem;
+}
+
+.evitar h3 {
+  text-align: center;
+  font-size: 1.5rem;
+}
+
+.evitar ul {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.evitar li {
+  width: 4.25rem;
+  text-align: center;
+  font-size: 1.125rem;
+}
+
+.evitar li span {
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  margin: 0 auto 0.4rem;
+  border: 1px solid var(--vinho);
+  border-radius: 50%;
+}
+
+.rn {
+  color: #3b4212;
+}
+
+.lugares {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  align-items: end;
+  gap: 2.75rem clamp(0.75rem, 4cqw, 3rem);
+  max-width: 68rem;
+  margin: 3rem auto 0;
+}
+
+.lugares li {
+  text-align: center;
+}
+
+.lugares li[data-largo="true"] {
+  grid-column: 1 / -1;
+}
+
+.lugares img {
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+
+.lugares p {
+  margin-top: 0.5rem;
+  font-size: 1.375rem;
+  line-height: 1.15;
+}
+
+/* A tinta se espalha conforme a aquarela entra na tela */
+@property --tinta-raio {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .lugares img {
+      mask-image: radial-gradient(circle farthest-corner, #000 var(--tinta-raio), transparent calc(var(--tinta-raio) + 28%));
+      animation: pintar linear both;
+      animation-timeline: view();
+      animation-range: entry 15% cover 42%;
+    }
+  }
+}
+
+@keyframes pintar {
+  from { --tinta-raio: 0%; }
+  to { --tinta-raio: 100%; }
+}
+
+/* Confirmacao: a folha volta a repousar sobre o vinho do envelope */
+.confirmacao {
+  padding: clamp(3rem, 10cqw, 7rem) clamp(0.75rem, 4cqw, 3rem) clamp(3rem, 10cqw, 7rem);
+  background: url("/convite/estampa.webp") 50% 0 / 560px, var(--vinho);
+}
+
+.cartaoResposta {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: clamp(3rem, 9cqw, 5rem) clamp(1.25rem, 7cqw, 4.5rem);
+  background: var(--papel);
+  box-shadow: 0 3px 6px rgb(30 4 8 / 0.3), 12px 26px 50px rgb(30 4 8 / 0.45);
+}
+
+.formulario {
+  max-width: 26rem;
+  margin: 2.5rem auto 0;
+}
+
+.formulario h3 {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.formulario h3 + p {
+  margin-top: 0.75rem;
+  text-align: center;
+}
+
+.formulario form {
+  display: grid;
+}
+
+.prazo {
+  margin-bottom: 2rem;
+  text-align: center;
+  color: var(--vinho);
+}
+
+.formulario input:not([type="checkbox"]) {
+  height: 3.25rem;
+  margin-top: 0.25rem;
+  padding: 0 0.25rem;
+  font-size: 1.375rem;
+  background: transparent;
+  border-bottom: 1px solid var(--tinta);
+  border-radius: 0;
+}
+
+.botao {
+  width: 100%;
+  min-height: 3.25rem;
+  margin-top: 1.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 1.375rem;
+  color: var(--papel);
+  background: var(--vinho);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.botao:hover:enabled {
+  background: var(--tinta);
+}
+
+.botao:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.secundario {
+  display: block;
+  min-height: 2.75rem;
+  margin: 0.75rem auto 0;
+  color: var(--vinho);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.pagina :is(button, a, input):focus-visible {
+  outline: 2px solid var(--vinho);
+  outline-offset: 3px;
+}
+
+.escolhas {
+  margin-top: 1.25rem;
+  border-top: 1px solid #d9c6b0;
+}
+
+.escolhas button {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.6rem 0.25rem;
+  text-align: left;
+  font-size: 1.375rem;
+  border-bottom: 1px solid #d9c6b0;
+  cursor: pointer;
+}
+
+.escolhas button:hover {
+  color: var(--vinho);
+}
+
+.formulario fieldset {
+  margin-top: 2rem;
+}
+
+.formulario legend {
+  margin-bottom: 0.25rem;
+  color: var(--vinho);
+}
+
+.marcador {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 3.25rem;
+  padding: 0.4rem 0;
+  font-size: 1.375rem;
+  line-height: 1.15;
+  border-bottom: 1px solid #e6d8c5;
+  cursor: pointer;
+}
+
+.marcador input {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  accent-color: var(--vinho);
+}
+
+.marcador small {
+  display: block;
+  font-size: 1.125rem;
+  color: #6b4346;
+}
+
+.erro,
+.aviso {
+  margin-top: 1.25rem;
+  padding: 0.75rem 1rem;
+  text-align: center;
+  color: var(--vinho);
+  background: var(--areia);
+}
+
+.rodape {
+  padding: 3rem 0 2.5rem;
+  text-align: center;
+}
+
+.rodape button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  color: var(--tinta);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+/* Hotel */
+.fotos {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: 62cqw;
+  gap: 0.6rem;
+  margin: 3rem auto 1rem;
+}
+
+.fotos li[data-larga="true"] {
+  grid-column: span 2;
+}
+
+.fotos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.orcamento {
+  max-width: 30rem;
+  margin: 3rem auto 0;
+  font-size: 1.375rem;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.orcamento h3 {
+  margin-bottom: 0.75rem;
+  font-size: clamp(1.75rem, 6cqw, 2.1rem);
+  line-height: 1.15;
+  color: var(--vinho);
+}
+
+@container (min-width: 42rem) {
+  .fotos {
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 19rem;
+  }
+
+  .mala {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .lugares {
+    grid-template-columns: repeat(12, 1fr);
+    align-items: center;
+  }
+
+  .lugares li,
+  .lugares li[data-largo="true"] {
+    grid-column: span 4;
+  }
+
+  .lugares li:is([data-lugar="cajueiro"], [data-lugar="morro"]) {
+    grid-column: span 6;
+  }
+
+  .lugares li:is([data-lugar="ginga"], [data-lugar="buggy"], [data-lugar="camarao"], [data-lugar="cotovelo"]) {
+    grid-column: span 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sombraCoqueiro {
+    animation: none;
+  }
+
+  .dragao[data-voando="true"] img {
+    animation: none;
+  }
+}
