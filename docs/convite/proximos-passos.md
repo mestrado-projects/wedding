@@ -4,9 +4,6 @@ Atualizado em 23/12/2026.
 
 ## Falta receber dos noivos
 
-- [ ] Telefone ou WhatsApp do hotel: preencher `WHATSAPP_HOTEL` em `components/convite/hotel.tsx`; o link aparece sozinho
-- [ ] Link do Google Maps da igreja: entra em `mapa` na parada da cerimônia, em `components/convite/programacao.tsx`
-- [ ] Código do Apps Script da planilha (Extensões → Apps Script), para criar a aba nova
 - [ ] Ok para subir uma branch e testar em celular de verdade pelo link da Vercel
 
 ## Visual
@@ -16,11 +13,10 @@ Atualizado em 23/12/2026.
 
 ## Confirmação
 
-- [ ] Criar a aba nova e fazer o script gravar nela as respostas com `source: "convite-web"`,
-      sem sobrescrever as do save the date
-- [ ] Ligar o envio com `NEXT_PUBLIC_CONVITE_ENVIO=1`. Até lá o formulário está em modo de teste e não grava nada
-- [ ] Fazer uma confirmação real de ponta a ponta e conferir na planilha
-- [ ] Noivos: remover de `data/mock-invites.json` quem não será convidado
+- O envio já está ligado e grava na aba "Convite". `NEXT_PUBLIC_CONVITE_ENVIO=0` no `.env.local` o desliga só no computador.
+  Mudou o script? Em Gerenciar implantações, editar a atual com "Nova versão" (implantação nova mudaria a URL)
+- [ ] Repetir uma confirmação de ponta a ponta no endereço publicado
+- [ ] Convite `inv-037` em espera: ainda não respondeu ao save the date; segue na lista até os noivos decidirem
 
 ## Publicação
 

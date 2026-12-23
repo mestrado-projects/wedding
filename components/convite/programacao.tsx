@@ -5,8 +5,9 @@ import { gsap } from "gsap";
 import { Dragao } from "./dragao";
 import styles from "./convite.module.css";
 
-type Parada = { hora: string; titulo: string; local?: string; imagem: string; mapa?: string };
+type Parada = { hora: string; titulo: string; local?: string; nota?: string; imagem: string; mapa?: string };
 
+const MAPA_IGREJA = "https://maps.app.goo.gl/UXjKCRoWfGLNxmh77";
 const MAPA_HOTEL = "https://maps.app.goo.gl/bi8Tc2exCACr92Tq6";
 
 const DIAS: Array<{ dia: string; semana: string; paradas: Parada[] }> = [
@@ -14,7 +15,15 @@ const DIAS: Array<{ dia: string; semana: string; paradas: Parada[] }> = [
     dia: "Dia 29",
     semana: "Sábado",
     paradas: [
-      { hora: "15h", titulo: "Cerimônia", local: "Igreja Faheína", imagem: "igreja" },
+      {
+        hora: "15h",
+        titulo: "Cerimônia",
+        local: "Igreja Faheína",
+        // O mapa abre com o nome da capela, que fica dentro da chacara
+        nota: "No mapa, Capela São Pedro e São Paulo Apóstolo",
+        imagem: "igreja",
+        mapa: MAPA_IGREJA,
+      },
       { hora: "17h", titulo: "Recepção", local: "Hotel Colmeia Chalés", imagem: "hotel", mapa: MAPA_HOTEL },
     ],
   },
@@ -207,6 +216,7 @@ export function Programacao() {
                       <p className={styles.hora}>{parada.hora}</p>
                       <h4>{parada.titulo}</h4>
                       {parada.local && <p>{parada.local}</p>}
+                      {parada.nota && <p className={styles.nota}>{parada.nota}</p>}
                       {parada.mapa && (
                         <a href={parada.mapa} target="_blank" rel="noreferrer">
                           Ver no mapa

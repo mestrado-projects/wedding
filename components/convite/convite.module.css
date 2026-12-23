@@ -185,6 +185,13 @@ html:has(.pagina) {
   line-height: 1.15;
 }
 
+.nota {
+  max-width: 24ch;
+  margin: 0.35rem auto;
+  font-size: 1.0625rem;
+  line-height: 1.2;
+}
+
 .hora {
   font-size: clamp(2.2rem, 9cqw, 3.2rem);
   line-height: 1;

@@ -5,8 +5,8 @@ import { HotelInfoDialog } from "@/components/rsvp/hotel-info-dialog";
 import { Coroa } from "./guias";
 import styles from "./convite.module.css";
 
-// Preencher so com numeros, com 55 e DDD (ex.: "5584999999999"). Vazio, o link nao aparece.
-const WHATSAPP_HOTEL = "";
+// So numeros, com 55 e DDD. Vazio, o link nao aparece.
+const WHATSAPP_HOTEL = "5584999623991";
 
 const FOTOS = [
   { imagem: "por-do-sol", alt: "Piscina e chalés do hotel ao pôr do sol", larga: true },

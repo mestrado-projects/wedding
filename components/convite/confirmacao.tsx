@@ -12,9 +12,9 @@ const PRAZO = new Date("2027-03-07T23:59:59-03:00");
 // Convites sem hospedagem: so a cerimonia e a festa
 const SOMENTE_CERIMONIA = ["inv-0219"];
 
-// Enquanto a planilha nao tiver a aba do convite, o envio fica desligado para nao
-// misturar (ou sobrescrever) as respostas do save the date.
-const ENVIO_LIGADO = process.env.NEXT_PUBLIC_CONVITE_ENVIO === "1";
+// As respostas vao para a aba "Convite" da planilha (docs/convite/apps-script.gs).
+// Com NEXT_PUBLIC_CONVITE_ENVIO=0 o formulario funciona, mas nao grava nada: usar no ambiente local.
+const ENVIO_LIGADO = process.env.NEXT_PUBLIC_CONVITE_ENVIO !== "0";
 
 const PRESENCA: Array<{ chave: keyof AttendanceOptions; rotulo: string; detalhe: string }> = [
   { chave: "ceremony", rotulo: "Cerimônia e festa", detalhe: "Sábado, 29 de maio" },
