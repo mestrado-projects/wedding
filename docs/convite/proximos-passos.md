@@ -4,7 +4,6 @@ Atualizado em 23/12/2026.
 
 ## Falta receber dos noivos
 
-- [ ] Ok para subir uma branch e testar em celular de verdade pelo link da Vercel
 
 ## Visual
 
@@ -20,13 +19,15 @@ Atualizado em 23/12/2026.
 
 ## Publicação
 
-- [ ] Criar o subdomínio `convite.yaraegustavo.online` e apontar para `/convite`.
+- [ ] Criar o subdomínio `convite.yaraegustavo.online` na Vercel e no DNS; ele já abre direto no convite (`next.config.mjs`).
       O QR code impresso leva a ele, então precisa estar no ar antes de entregar os convites
 - [ ] Remover o `noindex` de `app/convite/page.tsx`, se quiserem que apareça em buscas
 
 ## Save the date (site antigo)
 
-- [ ] A lista de convidados ainda vai no JavaScript público da página
+- [ ] O repositório no GitHub é público e a lista antiga continua no histórico dele: torná-lo privado ou limpar o histórico
+- A lista de convidados fica na variável `CONVIDADOS` (Vercel e `.env.local`), lida só no servidor. Para mudar: editar
+  `data/convidados.json` (fora do Git), rodar `npm run convidados`, colar `data/convidados.env.txt` na Vercel e publicar de novo
 - [ ] A tela de prazo encerrado diz "02 de agosto", mas o prazo era 31 de agosto
 
 ## Impressos

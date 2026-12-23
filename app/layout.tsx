@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Montserrat, Playfair_Display, Great_Vibes } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
@@ -34,6 +34,11 @@ export const metadata: Metadata = {
     icon: '/favicon.jpg',
     apple: '/favicon.jpg',
   },
+}
+
+// As cores sao as do impresso: impede que o navegador escureca a pagina no modo escuro
+export const viewport: Viewport = {
+  colorScheme: 'only light',
 }
 
 export default function RootLayout({

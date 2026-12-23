@@ -1,6 +1,5 @@
 import type { InviteResponse, InviteSearchResult, SearchQuery } from "@/types/invite";
 import { detectQueryType } from "@/utils/detect-query-type";
-import mockData from "@/data/mock-invites.json";
 
 type MockInvite = {
   inviteId: string;
@@ -15,6 +14,17 @@ type MockInvite = {
     ageGroup: "Adulto" | "Adolescente" | "Criança de colo";
   }>;
 };
+
+let convites: MockInvite[] | null = null;
+
+/** A lista vem da variavel CONVIDADOS, lida so no servidor (ver scripts/convidados.mjs). */
+function listarConvites(): MockInvite[] {
+  if (!convites) {
+    if (!process.env.CONVIDADOS) throw new Error("Variavel CONVIDADOS nao configurada.");
+    convites = JSON.parse(process.env.CONVIDADOS) as MockInvite[];
+  }
+  return convites;
+}
 
 /**
  * Extrai os ultimos 5 digitos de um telefone
@@ -49,7 +59,7 @@ function isPhoneQuery(query: string): boolean {
  */
 function findAllMatches(query: string): MockInvite[] {
   const normalizedQuery = normalizeQuery(query);
-  const invites = mockData.invites as MockInvite[];
+  const invites = listarConvites();
   const matches: MockInvite[] = [];
   
   // Se parece telefone, busca pelos ultimos 5 digitos
@@ -154,7 +164,7 @@ export async function searchInvite(query: string): Promise<InviteSearchResult | 
 export async function getInviteById(inviteId: string): Promise<InviteResponse | null> {
   await new Promise((resolve) => setTimeout(resolve, 300));
   
-  const invites = mockData.invites as MockInvite[];
+  const invites = listarConvites();
   const invite = invites.find((inv) => inv.inviteId === inviteId);
   
   if (!invite) {

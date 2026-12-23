@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { HotelInfoDialog } from "@/components/rsvp/hotel-info-dialog";
 import { submitAttendanceIntent } from "@/services/attendance-service";
+import { getInviteById, searchInvite } from "@/services/invite-client";
 import { applyAttendanceRules, getInitialAttendanceOptions, hasAnyAttendanceOption } from "@/utils/attendance-rules";
 import type { AttendanceOptions, InviteResponse, InviteSearchResult } from "@/types/invite";
 import styles from "./convite.module.css";
@@ -24,16 +25,6 @@ const PRESENCA: Array<{ chave: keyof AttendanceOptions; rotulo: string; detalhe:
 
 type Etapa = "busca" | "escolha" | "resposta" | "enviado";
 
-async function buscar(corpo: { busca: string } | { id: string }): Promise<InviteSearchResult | null> {
-  const resposta = await fetch("/api/convite/convidados", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(corpo),
-  });
-  if (!resposta.ok) throw new Error("Falha na busca");
-  return resposta.json();
-}
-
 export function Confirmacao() {
   const [etapa, setEtapa] = useState<Etapa>("busca");
   const [nome, setNome] = useState("");
@@ -45,14 +36,15 @@ export function Confirmacao() {
   const [erro, setErro] = useState<string | null>(null);
   const [hotelAberto, setHotelAberto] = useState(false);
 
-  const procurar = async (corpo: { busca: string } | { id: string }) => {
+  const procurar = async (busca: string, id?: string) => {
     setOcupado(true);
     setErro(null);
     try {
-      const resultado = await buscar(corpo);
-      if (resultado?.type === "single" && resultado.invite) {
-        setConvite(resultado.invite);
-        setPessoas(resultado.invite.guests.length === 1 ? [resultado.invite.guests[0].id] : []);
+      const resultado = id ? null : await searchInvite(busca);
+      const achado = id ? await getInviteById(id, busca) : resultado?.invite;
+      if (achado) {
+        setConvite(achado);
+        setPessoas(achado.guests.length === 1 ? [achado.guests[0].id] : []);
         setPresenca(getInitialAttendanceOptions());
         setEtapa("resposta");
       } else if (resultado?.matches?.length) {
@@ -124,7 +116,7 @@ export function Confirmacao() {
               <form
                 onSubmit={(evento) => {
                   evento.preventDefault();
-                  if (nome.trim().length > 1) procurar({ busca: nome.trim() });
+                  if (nome.trim().length > 1) procurar(nome.trim());
                 }}
               >
                 <p className={styles.prazo}>Pedimos, por gentileza, que confirme até 7 de março de 2027.</p>
@@ -148,7 +140,7 @@ export function Confirmacao() {
                 <ul className={styles.escolhas}>
                   {opcoes?.map((opcao) => (
                     <li key={opcao.inviteId}>
-                      <button type="button" disabled={ocupado} onClick={() => procurar({ id: opcao.inviteId })}>
+                      <button type="button" disabled={ocupado} onClick={() => procurar(nome.trim(), opcao.inviteId)}>
                         {opcao.inviteName}
                       </button>
                     </li>

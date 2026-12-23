@@ -8,7 +8,7 @@ import { GuestSelectionSection } from "./guest-selection-section";
 import { AttendanceSection } from "./attendance-section";
 import { SummarySection } from "./summary-section";
 import { ConfirmationSection } from "./confirmation-section";
-import { searchInvite, getInviteById } from "@/services/invite-service";
+import { searchInvite, getInviteById } from "@/services/invite-client";
 import { submitAttendanceIntent } from "@/services/attendance-service";
 import { HotelInfoDialog } from "./hotel-info-dialog";
 import {
@@ -115,7 +115,7 @@ export function SaveTheDateIntentPage() {
     setMultipleMatches(null);
 
     try {
-      const result = await getInviteById(inviteId);
+      const result = await getInviteById(inviteId, originalQuery);
       if (result) {
         setInvite(result);
       } else {
@@ -126,7 +126,7 @@ export function SaveTheDateIntentPage() {
     } finally {
       setIsSearching(false);
     }
-  }, []);
+  }, [originalQuery]);
 
   // Handler para refinar busca
   const handleRefineSearch = useCallback(() => {

@@ -64,7 +64,7 @@ O nome só aparece com link individual (ex.: enviado por WhatsApp) ou depois da 
 ## Decisões
 
 - [x] Mesmo repo, mesma planilha com aba nova
-- [x] Todos os convidados; remoção manual em `data/mock-invites.json`
+- [x] Todos os convidados; remoção manual em `data/convidados.json`
 - [x] Confirmar de novo, no mesmo fluxo; prazo 07/03/2027
 - [x] Animação: opção A
 - [x] Sem nome do convidado no envelope

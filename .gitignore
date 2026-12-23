@@ -14,3 +14,6 @@ next.user-config.*
 node_modules
 .next/
 .DS_Store
+# Lista de convidados: vai na variavel CONVIDADOS, nunca no repositorio
+/data/convidados.json
+/data/convidados.env.txt
