@@ -1,7 +1,6 @@
 .cena {
   --w: min(76vw, 44svh, 380px);
   --cartao: min(76vw, 56svh, 500px);
-  --topo-cartao: calc((100svh - var(--cartao) * 1.3685) * 0.42);
   position: relative;
   height: 100svh;
   min-height: 480px;
@@ -87,14 +86,14 @@
   z-index: 2;
   visibility: hidden;
   pointer-events: none;
+  perspective: 1800px;
 }
 
 .bolso {
   z-index: 3;
 }
 
-.cartao,
-.alvo {
+.cartao {
   width: var(--cartao);
   aspect-ratio: 578 / 791;
 }
@@ -105,27 +104,73 @@
   top: calc(var(--cartao) * 1.3685 / -2);
 }
 
-.alvo {
+/* Folha dobrada: monta em 3D, so durante a abertura */
+.dobras {
   position: absolute;
-  left: 50%;
-  top: var(--topo-cartao);
-  visibility: hidden;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
 }
 
-.papel,
-.cartaoSombra {
+.parte {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+}
+
+.dobras > .parte {
+  top: 0;
+}
+
+.parte[data-capa] {
+  top: -100%;
+  transform-origin: 50% 100%;
+}
+
+.parteFrente,
+.parteVerso,
+.parteSombra,
+.parteLuz {
   position: absolute;
   inset: 0;
 }
 
-.papel {
+.parteFrente,
+.parteVerso {
+  overflow: hidden;
   background: var(--papel);
-  box-shadow: 0 1px 2px rgb(63 20 24 / 0.3);
+  backface-visibility: hidden;
 }
 
-.cartaoSombra {
-  opacity: 0;
+.parteVerso {
+  transform: rotateX(180deg);
+  background: url("/convite/verso.webp") 50% 0 / max(80%, 420px);
+}
+
+/* So dos lados: em cima e embaixo a folha continua */
+.parteSombra {
   box-shadow: var(--sombra-folha);
+  clip-path: inset(0 -90px);
+}
+
+.parteLuz {
+  background: #5c3f22;
+  opacity: 0;
+}
+
+.parteConteudo {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+}
+
+.parteSecoes {
+  position: absolute;
+  inset: 0 0 auto;
 }
 
 .texto {
@@ -133,7 +178,6 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0;
 }
 
 .lacre {

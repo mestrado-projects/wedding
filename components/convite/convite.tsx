@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { AberturaEnvelope } from "./abertura-envelope";
 import { Programacao } from "./programacao";
 import { GuiaDaMala, DressCode, RioGrandeDoNorte } from "./guias";
@@ -12,6 +12,11 @@ export function Convite() {
   const [aberto, setAberto] = useState(false);
   // Trocar a chave remonta a cena com o envelope fechado
   const [vez, setVez] = useState(0);
+
+  const corpo = useRef<HTMLDivElement>(null);
+
+  // As primeiras secoes aparecem impressas na folha enquanto ela se desdobra
+  const buscarSecoes = useCallback(() => ([...(corpo.current?.children ?? [])] as HTMLElement[]).slice(0, 4), []);
 
   const aoAbrir = useCallback(() => setAberto(true), []);
 
@@ -26,23 +31,21 @@ export function Convite() {
       <div className={styles.mesa} aria-hidden="true">
         <div className={styles.sombraCoqueiro} />
       </div>
-      <AberturaEnvelope key={vez} aoAbrir={aoAbrir} />
+      <AberturaEnvelope key={vez} aoAbrir={aoAbrir} buscarSecoes={buscarSecoes} />
+      <div ref={corpo} className={styles.corpo} data-guardado={!aberto}>
+        <Programacao />
+        <GuiaDaMala />
+        <DressCode />
+        <RioGrandeDoNorte />
+        <Hotel />
+        <Confirmacao />
+      </div>
       {aberto && (
-        <>
-          <div className={styles.corpo}>
-            <Programacao />
-            <GuiaDaMala />
-            <DressCode />
-            <RioGrandeDoNorte />
-            <Hotel />
-            <Confirmacao />
-          </div>
-          <footer className={styles.rodape}>
-            <button type="button" onClick={reabrir}>
-              Abrir o envelope de novo
-            </button>
-          </footer>
-        </>
+        <footer className={styles.rodape}>
+          <button type="button" onClick={reabrir}>
+            Abrir o envelope de novo
+          </button>
+        </footer>
       )}
     </main>
   );

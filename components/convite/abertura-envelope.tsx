@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { Dragao } from "./dragao";
+import { montarFolha } from "./folha-dobrada";
 import styles from "./abertura-envelope.module.css";
 
 gsap.registerPlugin(MotionPathPlugin);
@@ -24,8 +25,8 @@ const TEXTOS = [
   "recepcao",
 ] as const;
 
-// Nomes sao revelados da esquerda para a direita, como se fossem escritos
-const ESCRITOS = ["yara", "e", "gustavo"];
+// Dobras da parte de baixo da folha que chegam a aparecer
+const MAXIMO_DOBRAS = 9;
 
 // Centro e largura dos dragoes dentro do forro (fracoes da largura e da altura da arte)
 const FORRO = {
@@ -70,7 +71,14 @@ const POUSO_B = { x: -0.07, y: 0.42 };
 // Tamanho maximo dos dragoes: maiores que isto, o traco e o recorte ficam aparentes
 const LARGURA_MAXIMA = { a: 170, b: 112 };
 
-export function AberturaEnvelope({ aoAbrir }: { aoAbrir: () => void }) {
+/** `buscarSecoes` entrega as secoes da pagina, que aparecem impressas na folha enquanto ela se desdobra. */
+export function AberturaEnvelope({
+  aoAbrir,
+  buscarSecoes,
+}: {
+  aoAbrir: () => void;
+  buscarSecoes: () => HTMLElement[];
+}) {
   const cena = useRef<HTMLElement>(null);
   const contexto = useRef<gsap.Context | null>(null);
   const linha = useRef<gsap.core.Timeline | null>(null);
@@ -87,27 +95,19 @@ export function AberturaEnvelope({ aoAbrir }: { aoAbrir: () => void }) {
 
     contexto.current = gsap.context((self) => {
       const el = (nome: string) => raiz.querySelector<HTMLElement>(`[data-el="${nome}"]`)!;
-      const texto = (nome: string) => raiz.querySelector<HTMLElement>(`[data-texto="${nome}"]`)!;
 
       const area = raiz.getBoundingClientRect();
       const env = el("envelope").getBoundingClientRect();
       const cartao = el("cartao");
       const larguraCartao = cartao.offsetWidth;
-      const alturaCartao = cartao.offsetHeight;
       const w = env.width;
       const envX = env.left - area.left;
       const envY = env.top - area.top;
 
       // "Camera": a cena desce para dar espaco a aba e ao cartao
       const descida = w * 0.42;
-      const escalaInicial = (w * 0.93) / larguraCartao;
-      const alturaNoEnvelope = alturaCartao * escalaInicial;
-      // Desce o bastante para o cartao sair inteiro sem deixar a tela
-      const descidaFinal = Math.max(w * 0.62, alturaNoEnvelope + 12 - envY);
       const centroEnvelope = envY + env.height / 2;
-      const centroCartao = centroEnvelope + descidaFinal - env.height / 2 - alturaNoEnvelope / 2;
       const alvoX = area.width / 2;
-      const alvoY = el("alvo").getBoundingClientRect().top - area.top + alturaCartao / 2;
 
       // Depois do zoom a folha tem a largura do conteudo e segue para baixo com a rolagem
       const medida = el("folha-final").getBoundingClientRect();
@@ -118,6 +118,7 @@ export function AberturaEnvelope({ aoAbrir }: { aoAbrir: () => void }) {
         900
       );
       const zoom = larguraFinal / larguraCartao;
+      // Altura do texto do convite na tela aberta
       const centroY = folhaFinal.top + (area.height - folhaFinal.top) * 0.47;
 
       const dragaoA = el("dragao-a");
@@ -170,25 +171,56 @@ export function AberturaEnvelope({ aoAbrir }: { aoAbrir: () => void }) {
         });
       };
 
-      if (reduzido) {
-        gsap.set(["envelope", "lacre", "dica"].map(el), { autoAlpha: 0 });
+      // A pagina aberta, igual com ou sem animacao
+      const mostrarAberto = () => {
+        gsap.set(["envelope", "lacre", "dica", "dobras"].map(el), { autoAlpha: 0 });
         gsap.set(el("folha"), { ...folhaFinal, zIndex: 6, autoAlpha: 1 });
         gsap.set(el("cartao-camada"), { zIndex: 6, autoAlpha: 1 });
-        gsap.set(cartao, { x: alvoX, y: centroY, scale: zoom });
-        gsap.set(el("papel"), { autoAlpha: 0 });
-        gsap.set(TEXTOS.map(texto), { opacity: 1, clipPath: "none" });
+        gsap.set(cartao, { x: alvoX, y: centroY, scale: zoom, autoAlpha: 1 });
+      };
+
+      if (reduzido) {
+        mostrarAberto();
         gsap.set(dragaoA, { ...finalA, autoAlpha: 1 });
         gsap.set(orbita, { ...finalOrbita, zIndex: 8, autoAlpha: 1 });
         terminar();
         return;
       }
 
+      // A folha e uma so, dobrada em partes iguais: o convite ocupa duas e as secoes seguem abaixo.
+      // Ela e montada no tamanho final e reduzida, para o texto continuar nitido no zoom.
+      const larguraFolha = folhaFinal.width;
+      const parte = (area.height - folhaFinal.top) / 2;
+      // De longe, a folha vira uma fita: larga so o bastante para esconder um dragao atras dela
+      const escalaFita = Math.max(larguraFinalA * 1.15, area.height * 0.2) / larguraFolha;
+      const topoFita = area.height * 0.05;
+      const quantas = Math.min(MAXIMO_DOBRAS, Math.ceil((area.height - topoFita) / (parte * escalaFita)) - 1);
+      const dobras = el("dobras");
+      const folha = montarFolha({
+        raiz: dobras,
+        largura: larguraFolha,
+        parte,
+        quantas,
+        convite: cartao,
+        posicaoConvite: { x: larguraFolha / 2, y: centroY - folhaFinal.top, escala: zoom },
+        secoes: buscarSecoes(),
+      });
+      self.add(() => {
+        gsap.set(cartao, { autoAlpha: 0 });
+      });
+
       const forroTopo = envY + descida - w * ALTURA_FORRO;
       const noForro = (d: { x: number; y: number }) => ({ x: envX + d.x * w, y: forroTopo + d.y * w * ALTURA_FORRO });
       const saidaA = noForro(FORRO.a);
       const saidaB = noForro(FORRO.b);
 
-      gsap.set(cartao, { x: alvoX, y: centroEnvelope, scale: escalaInicial });
+      // Dobrada, ela mede uma parte de altura; a borda de baixo fica escondida pelo bolso
+      const escalaInicial = (w * 0.93) / larguraFolha;
+      const alturaDobrada = parte * escalaInicial;
+      const noEnvelope = envY + Math.max(w * 0.06, w * 0.68 - alturaDobrada);
+      // O envelope desce o bastante para ela sair inteira sem deixar a tela
+      const descidaFinal = Math.max(w * 0.62, alturaDobrada + 12 - envY);
+      gsap.set(dobras, { x: alvoX - larguraFolha / 2, y: noEnvelope, scale: escalaInicial, transformOrigin: "50% 0" });
       gsap.set(el("cartao-camada"), { autoAlpha: 1 });
       const escalaForro = (w * FORRO.largura) / base;
       const parceiro = el("dragao-c");
@@ -216,7 +248,7 @@ export function AberturaEnvelope({ aoAbrir }: { aoAbrir: () => void }) {
       // 2. A aba abre e mostra o forro
       tl.addLabel("aba", 0.72)
         .to(partes, { y: descida, duration: 1.2, ease: "power2.inOut" }, "aba")
-        .to(cartao, { y: `+=${descida}`, duration: 1.2, ease: "power2.inOut" }, "aba")
+        .to(dobras, { y: `+=${descida}`, duration: 1.2, ease: "power2.inOut" }, "aba")
         .to(el("aba"), { rotationX: 90, duration: 0.55, ease: "power1.in" }, "aba")
         .set(el("aba-camada"), { zIndex: 1 })
         .to(el("aba"), { rotationX: 180, duration: 0.65, ease: "power2.out" });
@@ -248,57 +280,42 @@ export function AberturaEnvelope({ aoAbrir }: { aoAbrir: () => void }) {
         .to(dragaoA, fuga(saidaA, 1), voo)
         .to(parceiro, fuga(saidaB, -1), `${voo}+=0.22`);
 
-      // 4. O cartao sobe, sai do envelope e vem para a frente
+      // 4. A folha dobrada sobe e sai do envelope, que deixa a mesa
+      const sumir = area.height - envY + w * 0.8;
       tl.addLabel("sobe", "aba+=2.25")
         .to(partes, { y: descidaFinal, duration: 1.2, ease: "power2.inOut" }, "sobe")
         .to(el("lacre"), { y: `+=${descidaFinal - descida}`, duration: 1.2, ease: "power2.inOut" }, "sobe")
-        .to(cartao, { y: centroCartao, duration: 1.2, ease: "power2.inOut" }, "sobe")
-        .set(el("cartao-camada"), { zIndex: 6 })
+        .to(dobras, { y: envY + descidaFinal - alturaDobrada - 4, duration: 1.2, ease: "power2.inOut" }, "sobe")
         .addLabel("frente", "sobe+=1.2")
-        .to(cartao, { y: alvoY, scale: 1, duration: 1.25, ease: "power3.inOut" }, "frente")
-        .to(el("cartao-sombra"), { opacity: 1, duration: 1.1 }, "frente")
-        .to([...partes, el("lacre")], { y: `+=${w * 0.3}`, duration: 1.25, ease: "power3.inOut" }, "frente");
+        .set(el("cartao-camada"), { zIndex: 6 }, "frente")
+        .to([...partes, el("lacre")], { y: `+=${sumir}`, duration: 1.4, ease: "power2.in" }, "frente");
 
-      // 5. O texto aparece; os nomes se escrevem
-      let t = 0.75;
-      TEXTOS.forEach((nome) => {
-        const escrito = ESCRITOS.includes(nome);
-        const duracao = nome === "e" ? 0.25 : escrito ? 0.8 : 0.6;
-        tl.set(texto(nome), { opacity: escrito ? 1 : 0 }, `frente+=${t}`);
-        if (escrito) {
-          tl.fromTo(
-            texto(nome),
-            { clipPath: `inset(0% ${nome === "yara" ? 85 : nome === "e" ? 44 : 38}% 0% 0%)` },
-            {
-              clipPath: `inset(0% ${nome === "yara" ? 42 : nome === "e" ? 36 : 0}% 0% 0%)`,
-              duration: duracao,
-              ease: "sine.inOut",
-            },
-            `frente+=${t}`
-          );
-          t += duracao * 0.92;
-          return;
-        }
-        tl.to(texto(nome), { opacity: 1, duration: duracao, ease: "sine.out" }, `frente+=${t}`);
-        t += nome === "frase" ? 0.45 : 0.24;
+      // 5. A camera se afasta e ela se desdobra inteira, ja impressa: o convite para cima...
+      // (so abre depois de descer: girando para fora da tela, o navegador corta um pedaco da dobra)
+      tl.to(
+        dobras,
+        { y: topoFita + parte * escalaFita, scale: escalaFita, duration: 1.35, ease: "power2.inOut" },
+        "frente"
+      ).to(folha.angulos, { capa: 0, duration: 1.1, ease: "power2.inOut", onUpdate: folha.desenhar }, "frente+=0.72");
+
+      // 6. ...e o resto para baixo, em sanfona, com o fim de semana inteiro
+      const intervalo = Math.min(0.26, 1.4 / quantas);
+      const inicioSanfona = 1.3;
+      folha.angulos.partes.forEach((dobra, i) => {
+        tl.to(
+          dobra,
+          { giro: 0, duration: 0.8, ease: "power1.inOut", onUpdate: folha.desenhar },
+          `frente+=${inicioSanfona + i * intervalo}`
+        );
       });
 
-      // 6. A folha cresce ate a largura do conteudo e vira a pagina
-      const folhaInicial = {
-        left: alvoX - larguraCartao / 2,
-        top: alvoY - alturaCartao / 2,
-        width: larguraCartao,
-        height: alturaCartao,
-      };
-      const crescer = { duration: 1.9, ease: "power2.inOut" };
-      tl.addLabel("zoom", "-=0.2")
-        .set(el("folha"), { autoAlpha: 1, zIndex: 6, ...folhaInicial }, "zoom")
-        .set(el("papel"), { autoAlpha: 0 }, "zoom")
-        .set(el("cartao-sombra"), { opacity: 0 }, "zoom")
-        .to(el("folha"), { ...folhaFinal, ...crescer }, "zoom")
-        .to(cartao, { y: centroY, scale: zoom, ...crescer }, "zoom");
+      // 7. Uma unica aproximacao: a folha cresce ate a largura do conteudo e vira a pagina
+      const desdobrada = inicioSanfona + (quantas - 1) * intervalo + 0.8;
+      tl.addLabel("zoom", `frente+=${desdobrada + 0.45}`)
+        .to(dobras, { y: folhaFinal.top + parte, scale: 1, duration: 1.9, ease: "power2.inOut" }, "zoom")
+        .call(() => self.add(mostrarAberto), undefined, "zoom+=1.9");
 
-      // 7. Enquanto isso os dragoes voltam, sempre do mesmo tamanho, e voam direto ao destino: a folha
+      // 8. Enquanto isso os dragoes voltam, sempre do mesmo tamanho, e voam direto ao destino: a folha
       // e que cresce por baixo deles. Um chega pela esquerda...
       tl.set(dragaoA, { x: -base * 0.6, y: finalA.y + area.height * 0.3, rotation: 10 }, "zoom-=0.6")
         .add(baterAsas(dragaoA, 0.3, 0.4, 7), "zoom-=0.6")
@@ -320,14 +337,14 @@ export function AberturaEnvelope({ aoAbrir }: { aoAbrir: () => void }) {
         );
 
       // ...o outro passa por tras da folha...
-      tl.set(parceiro, { zIndex: 5, x: area.width + base * 0.6, y: alvoY - alturaCartao * 0.15, rotation: 8 }, "zoom-=2.1")
+      tl.set(parceiro, { zIndex: 5, x: area.width + base * 0.6, y: area.height * 0.42, rotation: 8 }, "zoom-=2.1")
         .add(baterAsas(parceiro, 0.26, 0.35, 5), "zoom-=2.1")
-        .to(parceiro, { x: alvoX, y: alvoY + alturaCartao * 0.12, duration: 1.2, ease: "sine.out" }, "zoom-=2.1")
+        .to(parceiro, { x: alvoX, y: area.height * 0.58, duration: 1.2, ease: "sine.out" }, "zoom-=2.1")
         .set(parceiro, { autoAlpha: 0 }, "zoom-=0.8");
 
       // ...e sai de asas fechadas: de cabeca, na horizontal, curvando na direcao do focinho ate pousar.
       const emLarguras = (x: number) => (x - finalOrbita.x) / larguraFinalB;
-      const bordaInicial = emLarguras(alvoX + larguraCartao / 2);
+      const bordaInicial = emLarguras(alvoX + (larguraFolha * escalaFita) / 2);
       const pousoB = (POUSO_B.x * larguraCartao) / larguraB;
       const fora = bordaInicial + 0.64;
       const poses: Pose[] = [
@@ -351,7 +368,7 @@ export function AberturaEnvelope({ aoAbrir }: { aoAbrir: () => void }) {
         "zoom-=0.7"
       );
     }, raiz);
-  }, [aoAbrir]);
+  }, [aoAbrir, buscarSecoes]);
 
   const desfazer = useCallback(() => {
     contexto.current?.revert();
@@ -431,9 +448,9 @@ export function AberturaEnvelope({ aoAbrir }: { aoAbrir: () => void }) {
       <div data-el="folha-final" className={styles.folhaFinal} aria-hidden="true" />
       <div data-el="folha" className={styles.folha} />
       <div data-el="cartao-camada" className={styles.cartaoCamada}>
+        {/* As dobras sao montadas ao abrir, por folha-dobrada.ts */}
+        <div data-el="dobras" className={styles.dobras} aria-hidden="true" />
         <article data-el="cartao" className={styles.cartao}>
-          <div data-el="cartao-sombra" className={styles.cartaoSombra} />
-          <div data-el="papel" className={styles.papel} />
           <div className="sr-only">
             <h1>Yara e Gustavo</h1>
             <p>O amor nos trouxe até aqui. Yara e Gustavo têm a alegria de convidar para a celebração do seu casamento.</p>
@@ -441,12 +458,10 @@ export function AberturaEnvelope({ aoAbrir }: { aoAbrir: () => void }) {
             <p>Cerimônia: Igreja Faheína. Recepção: Colmeia Chalés.</p>
           </div>
           {TEXTOS.map((nome) => (
-            <img key={nome} data-texto={nome} className={styles.texto} src={`/convite/texto-${nome}.svg`} alt="" />
+            <img key={nome} className={styles.texto} src={`/convite/texto-${nome}.svg`} alt="" />
           ))}
         </article>
       </div>
-      <div data-el="alvo" className={styles.alvo} aria-hidden="true" />
-
       <button
         type="button"
         data-el="lacre"

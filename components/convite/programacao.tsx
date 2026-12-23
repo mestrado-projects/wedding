@@ -190,7 +190,7 @@ export function Programacao() {
       <p className={styles.chamada}>Um fim de semana para celebrar.</p>
 
       <div ref={percurso} className={styles.percurso}>
-        <svg className={styles.linha} aria-hidden="true">
+        <svg className={styles.linha} data-fora-da-dobra aria-hidden="true">
           <mask id="rastro" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
             <path ref={rastro} fill="none" stroke="#fff" strokeWidth="12" />
           </mask>
@@ -230,7 +230,7 @@ export function Programacao() {
           </Fragment>
         ))}
 
-        <div ref={dragao} className={styles.voador} aria-hidden="true">
+        <div ref={dragao} className={styles.voador} data-fora-da-dobra aria-hidden="true">
           <div>
             <Dragao />
           </div>

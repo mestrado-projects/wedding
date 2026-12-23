@@ -51,7 +51,7 @@ GSAP é gratuito desde 2025, incluindo os plugins antes pagos
 
 1. Envelope vinho sobre fundo bege, lacre com o monograma YG. "Toque para abrir".
 2. O lacre solta, a aba abre e revela o forro na estampa toile.
-3. Os dois dragões da estampa saem voando do forro; o convite sobe e os nomes se escrevem.
+3. Os dois dragões da estampa saem voando do forro; a folha sai dobrada, com o verso estampado, e se desdobra inteira, já impressa e vista de longe, em sanfona; depois uma única aproximação no convite (`folha-dobrada.ts` copia as seções reais).
 4. Ao rolar, os cartões saem da pilha na ordem do impresso: Weekend Details, Mala, Dress Code, RN.
 5. No Weekend Details, a linha tracejada se desenha conforme a rolagem, com um dragão percorrendo o caminho.
 6. "A sua presença é o nosso presente!" e a confirmação, reaproveitando o fluxo atual.
